@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Corp — AI 가상 회사</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = /** @type {any} */ ({
+      theme: {
+        extend: {
+          colors: {
+            corp: {
+              bg: '#1e1e1e',
+              surface: '#252526',
+              card: '#2d2d2d',
+              border: '#3c3c3c',
+              accent: '#007acc',
+              accentLight: '#1a8fd1',
+              success: '#4ec9b0',
+              warning: '#dcdcaa',
+              error: '#f44747',
+              text: '#cccccc',
+              textDim: '#858585',
+              titlebar: '#323233',
+              activitybar: '#333333',
+              statusbar: '#007acc',
+              tab: '#2d2d2d',
+              tabActive: '#1e1e1e',
+              input: '#3c3c3c',
+              hover: '#2a2d2e',
+              selection: '#264f78',
+              lineNum: '#858585',
+              keyword: '#569cd6',
+              string: '#ce9178',
+              comment: '#6a9955',
+              fn: '#dcdcaa',
+            }
+          },
+          fontFamily: {
+            sans: ['"Pretendard"', '-apple-system', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', '"Cascadia Code"', '"Fira Code"', 'monospace']
+          }
+        }
+      }
+    });
+  </script>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="bg-corp-bg text-corp-text min-h-screen font-sans">
+
+  <!-- VS Code 타이틀바 -->
+  <header class="bg-corp-titlebar border-b border-corp-border px-4 py-1.5 flex items-center justify-between select-none" style="height:35px;">
+    <div class="flex items-center gap-3">
+      <div class="flex items-center gap-1.5 text-corp-textDim text-xs">
+        <span class="text-sm">🏢</span>
+        <span class="font-medium text-corp-text">AI Corp</span>
+        <span class="text-corp-textDim">—</span>
+        <span>workspace</span>
+      </div>
+    </div>
+    <div class="flex items-center gap-1">
+      <button id="btn-cost" class="vsc-btn" title="월급 명세서">
+        <span class="text-xs">$</span> <span id="total-cost" class="text-xs">0원</span>
+      </button>
+      <button id="btn-settings" class="vsc-btn" title="설정">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M9.1 4.4L8.6 2H7.4l-.5 2.4-.7.3-2-1.3-.9.8 1.3 2-.3.7L2 7.4v1.2l2.4.5.3.7-1.3 2 .8.8 2-1.3.7.3.5 2.4h1.2l.5-2.4.7-.3 2 1.3.8-.8-1.3-2 .3-.7L14 8.6V7.4l-2.4-.5-.3-.7 1.3-2-.8-.8-2 1.3-.7-.3zM8 10a2 2 0 110-4 2 2 0 010 4z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- 메인 컨텐츠 -->
+  <main class="flex flex-col h-[calc(100vh-35px-22px)]">
+
+    <!-- 사무실 뷰 (Canvas 게임 화면) -->
+    <div id="office-view" class="office-view overflow-hidden flex flex-col">
+      <div class="w-full flex-1 flex flex-col min-h-0">
+        <!-- 픽셀아트 사무실 캔버스 -->
+        <div id="canvas-container" class="w-full bg-corp-bg flex-1 min-h-0">
+          <canvas id="office-canvas" class="w-full h-full cursor-default"></canvas>
+        </div>
+
+        <!-- 에이전트 상태 바 (VS Code 탭바 스타일) -->
+        <div class="bg-corp-tab border-b border-corp-border px-2 py-0 flex items-center">
+          <div class="flex items-center gap-0 overflow-x-auto">
+            <div class="agent-chip" data-role="admin">
+              <span class="agent-status-dot" data-status="idle"></span>
+              <span class="text-xs">민지</span>
+            </div>
+            <div class="agent-chip" data-role="analyst">
+              <span class="agent-status-dot" data-status="idle"></span>
+              <span class="text-xs">준호</span>
+            </div>
+            <div class="agent-chip" data-role="educator">
+              <span class="agent-status-dot" data-status="idle"></span>
+              <span class="text-xs">서연</span>
+            </div>
+            <div class="agent-chip" data-role="marketer">
+              <span class="agent-status-dot" data-status="idle"></span>
+              <span class="text-xs">하은</span>
+            </div>
+            <div class="text-corp-textDim text-xs px-2">|</div>
+            <div class="agent-chip" data-role="pm">
+              <span class="agent-status-dot" data-status="idle"></span>
+              <span class="text-xs">태현</span>
+            </div>
+            <div class="agent-chip" data-role="planner">
+              <span class="agent-status-dot" data-status="idle"></span>
+              <span class="text-xs">수빈</span>
+            </div>
+            <div class="agent-chip" data-role="developer">
+              <span class="agent-status-dot" data-status="idle"></span>
+              <span class="text-xs">지훈</span>
+            </div>
+            <div class="agent-chip" data-role="qa">
+              <span class="agent-status-dot" data-status="idle"></span>
+              <span class="text-xs">예린</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div><!-- /office-view -->
+
+    <!-- VS Code 패널 영역 (하단 전체 너비) -->
+    <div id="panel-area" class="panel-area flex flex-col border-t border-corp-border bg-corp-bg">
+      <!-- 리사이즈 핸들 -->
+      <div id="panel-resize" class="panel-resize-handle"></div>
+      <!-- 패널 탭 -->
+      <div class="flex items-center bg-corp-surface border-b border-corp-border px-2 flex-shrink-0">
+        <div id="tab-log" class="vsc-panel-tab active" data-panel="log">TERMINAL</div>
+        <div id="tab-result" class="vsc-panel-tab" data-panel="result">OUTPUT</div>
+        <div class="flex-1"></div>
+        <span id="elapsed-time" class="text-xs text-corp-accent mr-2 font-mono"></span>
+        <div id="result-actions" class="hidden flex gap-1">
+          <button id="btn-copy" class="vsc-btn text-xs">복사</button>
+          <button id="btn-download" class="vsc-btn text-xs">저장</button>
+        </div>
+      </div>
+
+      <!-- 로그 패널 -->
+      <div id="log-section" class="hidden flex-1 overflow-hidden">
+        <div id="log-container" class="bg-corp-bg p-3 h-full overflow-y-auto font-mono text-xs leading-5">
+        </div>
+      </div>
+
+      <!-- 결과 패널 -->
+      <div id="result-section" class="hidden flex-1 overflow-hidden flex flex-col">
+        <div id="result-container" class="bg-corp-bg p-3 flex-1 overflow-auto">
+          <div id="result-content" class="prose prose-invert max-w-none whitespace-pre-wrap font-mono text-xs leading-5"></div>
+        </div>
+        <div id="result-meta" class="px-3 py-1 flex gap-4 text-xs text-corp-textDim border-t border-corp-border font-mono flex-shrink-0">
+        </div>
+      </div>
+    </div><!-- /panel-area -->
+
+    <!-- VS Code 터미널 입력 바 -->
+    <div class="border-t border-corp-border bg-corp-surface px-3 py-2">
+      <div class="flex items-center gap-2">
+        <select id="workflow-select" class="bg-corp-input border border-corp-border rounded px-2 py-1.5 text-xs font-mono text-corp-text focus:outline-none focus:border-corp-accent">
+          <option value="auto">auto</option>
+          <optgroup label="사업팀">
+            <option value="admin">행정</option>
+            <option value="analyst">분석</option>
+            <option value="educator">교육</option>
+            <option value="marketer">홍보</option>
+          </optgroup>
+          <optgroup label="개발팀">
+            <option value="dev">개발 (PM→기획→개발→QA)</option>
+          </optgroup>
+        </select>
+        <span class="text-corp-accent font-mono text-sm font-bold">❯</span>
+        <input
+          id="user-input"
+          type="text"
+          placeholder="업무를 지시해주세요..."
+          class="flex-1 bg-transparent text-sm font-mono focus:outline-none placeholder-corp-textDim text-corp-text"
+        >
+        <button id="btn-submit" class="bg-corp-accent hover:bg-corp-accentLight text-white px-4 py-1.5 rounded text-xs font-medium transition">
+          Run ▶
+        </button>
+        <button id="btn-abort" class="hidden bg-corp-error hover:opacity-80 text-white px-3 py-1.5 rounded text-xs font-medium transition">
+          Stop
+        </button>
+      </div>
+    </div>
+
+    <!-- VS Code 상태 바 -->
+    <div class="bg-corp-statusbar px-3 py-0.5 flex items-center justify-between text-white text-xs select-none" style="height:22px;">
+      <div class="flex items-center gap-3">
+        <span>🏢 AI Corp v0.1</span>
+        <span class="opacity-70">Python 3 Server</span>
+      </div>
+      <div class="flex items-center gap-3">
+        <span class="opacity-70">UTF-8</span>
+        <span class="opacity-70">Ln 1, Col 1</span>
+      </div>
+    </div>
+  </main>
+
+  <!-- 설정 모달 -->
+  <div id="settings-modal" class="modal-overlay hidden">
+    <div class="modal-content">
+      <div class="flex items-center justify-between mb-6">
+        <h2 class="text-lg font-bold">🔑 API 설정</h2>
+        <button id="btn-close-settings" class="text-corp-textDim hover:text-corp-text text-2xl">&times;</button>
+      </div>
+
+      <!-- 프로바이더 탭 -->
+      <div class="mb-6">
+        <h3 class="text-sm font-medium mb-3">API 키</h3>
+        <div class="space-y-3">
+          <div class="text-xs text-corp-textDim font-medium mb-1">💳 유료 API</div>
+          <div>
+            <label class="text-xs text-corp-textDim">Anthropic (Claude)</label>
+            <input id="key-claude" type="password" placeholder="sk-ant-..."
+              class="w-full bg-corp-card border border-corp-border rounded px-3 py-2 text-sm mt-1 focus:outline-none focus:border-corp-accent">
+          </div>
+          <div>
+            <label class="text-xs text-corp-textDim">OpenAI</label>
+            <input id="key-openai" type="password" placeholder="sk-..."
+              class="w-full bg-corp-card border border-corp-border rounded px-3 py-2 text-sm mt-1 focus:outline-none focus:border-corp-accent">
+          </div>
+          <div>
+            <label class="text-xs text-corp-textDim">Google (Gemini)</label>
+            <input id="key-gemini" type="password" placeholder="AIza..."
+              class="w-full bg-corp-card border border-corp-border rounded px-3 py-2 text-sm mt-1 focus:outline-none focus:border-corp-accent">
+          </div>
+          <div class="border-t border-corp-border pt-3 mt-3">
+            <div class="text-xs text-corp-accent font-medium mb-2">🆓 무료 API</div>
+          </div>
+          <div>
+            <label class="text-xs text-corp-textDim">Groq <span class="text-corp-accent">(무료 — console.groq.com)</span></label>
+            <input id="key-groq" type="password" placeholder="gsk_..."
+              class="w-full bg-corp-card border border-corp-border rounded px-3 py-2 text-sm mt-1 focus:outline-none focus:border-corp-accent">
+            <div class="text-[10px] text-corp-textDim mt-0.5">분당 30요청, 일 14,400요청 무료</div>
+          </div>
+          <div>
+            <label class="text-xs text-corp-textDim">Google AI Studio <span class="text-corp-accent">(무료 — aistudio.google.com)</span></label>
+            <input id="key-google-aistudio" type="password" placeholder="AIza..."
+              class="w-full bg-corp-card border border-corp-border rounded px-3 py-2 text-sm mt-1 focus:outline-none focus:border-corp-accent">
+            <div class="text-[10px] text-corp-textDim mt-0.5">분당 15요청 무료 (Gemini 모델)</div>
+          </div>
+          <div class="border-t border-corp-border pt-3 mt-3">
+            <div class="text-xs text-corp-textDim font-medium mb-2">🖥️ 로컬</div>
+          </div>
+          <div>
+            <label class="text-xs text-corp-textDim">Ollama 주소</label>
+            <input id="key-ollama" type="text" placeholder="http://localhost:11434"
+              class="w-full bg-corp-card border border-corp-border rounded px-3 py-2 text-sm mt-1 focus:outline-none focus:border-corp-accent">
+          </div>
+        </div>
+      </div>
+
+      <!-- 부서별 모델 설정 -->
+      <div class="mb-6">
+        <h3 class="text-sm font-medium mb-3">부서별 모델 설정</h3>
+        <div class="space-y-2" id="model-settings">
+          <!-- JS로 동적 생성 -->
+        </div>
+      </div>
+
+      <!-- 환율 -->
+      <div class="mb-6">
+        <h3 class="text-sm font-medium mb-3">기타</h3>
+        <div>
+          <label class="text-xs text-corp-textDim">USD→KRW 환율</label>
+          <input id="usd-krw" type="number" value="1380"
+            class="w-full bg-corp-card border border-corp-border rounded px-3 py-2 text-sm mt-1 focus:outline-none focus:border-corp-accent">
+        </div>
+      </div>
+
+      <div class="flex gap-2">
+        <button id="btn-save-settings" class="flex-1 bg-corp-accent hover:bg-corp-accentLight text-white py-2 rounded-lg font-medium transition">
+          저장하기
+        </button>
+        <button id="btn-cancel-settings" class="flex-1 bg-corp-card border border-corp-border py-2 rounded-lg font-medium transition hover:bg-corp-surface">
+          취소
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 월급 명세서 모달 -->
+  <div id="cost-modal" class="modal-overlay hidden">
+    <div class="modal-content">
+      <div class="flex items-center justify-between mb-6">
+        <h2 class="text-lg font-bold">💰 이번 달 월급 명세서</h2>
+        <button id="btn-close-cost" class="text-corp-textDim hover:text-corp-text text-2xl">&times;</button>
+      </div>
+      <div id="cost-content">
+        <!-- JS로 동적 생성 -->
+      </div>
+    </div>
+  </div>
+
+  <!-- 시작 안내 (API 키 미설정 시) -->
+  <div id="welcome-overlay" class="modal-overlay hidden">
+    <div class="modal-content text-center">
+      <div class="text-5xl mb-4">🏢</div>
+      <h2 class="text-2xl font-bold mb-2">AI Corp에 오신 걸 환영합니다!</h2>
+      <p class="text-corp-textDim mb-6">
+        AI 팀을 고용하고 업무를 시켜보세요.<br>
+        시작하려면 API 키를 설정해주세요.
+      </p>
+      <div class="space-y-3 text-left mb-6">
+        <div class="bg-corp-card rounded-lg p-4 border border-corp-accent/30">
+          <div class="font-medium mb-1 text-corp-accent">🆓 완전 무료로 시작하기</div>
+          <div class="text-xs text-corp-textDim space-y-1">
+            <div><strong>Groq</strong> — console.groq.com 에서 API 키 발급 (가입 즉시, 무료)</div>
+            <div><strong>Google AI Studio</strong> — aistudio.google.com 에서 API 키 발급 (무료)</div>
+            <div><strong>Ollama</strong> — 로컬 PC에서 AI 실행 (인터넷 불필요)</div>
+          </div>
+        </div>
+        <div class="bg-corp-card rounded-lg p-4 border border-corp-border">
+          <div class="font-medium mb-1">💳 유료 API로 시작하기</div>
+          <div class="text-xs text-corp-textDim">Claude, GPT, Gemini 중 하나의 API 키만 있으면 더 높은 품질로 사용</div>
+        </div>
+      </div>
+      <button id="btn-welcome-settings" class="w-full bg-corp-accent hover:bg-corp-accentLight text-white py-3 rounded-lg font-medium transition">
+        ⚙️ API 설정하기
+      </button>
+      <button id="btn-welcome-skip" class="w-full mt-2 text-corp-textDim hover:text-corp-text py-2 text-sm transition">
+        나중에 설정하기
+      </button>
+    </div>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
